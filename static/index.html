@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Krushi Form OCR & Sync System</title>
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <i class="fa-solid fa-seedling logo-icon"></i>
+                <div class="logo-text">
+                    <h2>Krushi OCR</h2>
+                    <span>Form Data Processor</span>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" id="btn-show-dashboard">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard
+                </a>
+                <a href="#" class="nav-item" id="btn-show-help">
+                    <i class="fa-solid fa-circle-info"></i> Instructions
+                </a>
+            </nav>
+            <div class="system-status">
+                <div class="status-title">System Status</div>
+                <div class="status-item">
+                    <span class="status-dot online"></span>
+                    <span class="status-label">Backend Online</span>
+                </div>
+                <div class="status-item" id="sheet-status-indicator">
+                    <span class="status-dot warning"></span>
+                    <span class="status-label">Sheets Config Pending</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-search">
+                    <h1>Batch Data Entry Dashboard</h1>
+                    <p>Process handwritten Marathi agricultural applications automatically using Multimodal AI.</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" id="btn-process-all">
+                        <i class="fa-solid fa-play"></i> Process All Pending
+                    </button>
+                    <button class="btn btn-excel" id="btn-export-excel">
+                        <i class="fa-solid fa-file-excel"></i> Download Excel
+                    </button>
+                    <button class="btn btn-primary" id="btn-sync-sheets">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Sync to Sheets
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Content -->
+            <section class="dashboard-section" id="dashboard-view">
+                <!-- Dropzone Section -->
+                <div class="upload-container" id="drop-zone">
+                    <input type="file" id="file-input" multiple accept="image/png, image/jpeg, image/jpg" style="display: none;">
+                    <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                    <h3>Drag & Drop Form Images Here</h3>
+                    <p>Supports JPG, JPEG, and PNG images. You can select multiple forms (50-100 files at once).</p>
+                    <button class="btn btn-outline" onclick="document.getElementById('file-input').click()">
+                        Browse Files
+                    </button>
+                </div>
+
+                <!-- Stats Overview -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon pending"><i class="fa-solid fa-clock"></i></div>
+                        <div class="stat-info">
+                            <span id="stat-pending">0</span>
+                            <label>Pending OCR</label>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon processing"><i class="fa-solid fa-rotate"></i></div>
+                        <div class="stat-info">
+                            <span id="stat-processing">0</span>
+                            <label>Processing</label>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon warning"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                        <div class="stat-info">
+                            <span id="stat-verifying">0</span>
+                            <label>Needs Review</label>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon success"><i class="fa-solid fa-circle-check"></i></div>
+                        <div class="stat-info">
+                            <span id="stat-verified">0</span>
+                            <label>Ready/Verified</label>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon synced"><i class="fa-solid fa-cloud"></i></div>
+                        <div class="stat-info">
+                            <span id="stat-synced">0</span>
+                            <label>Synced to Sheets</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Queue & Grid Area -->
+                <div class="queue-container">
+                    <div class="queue-header">
+                        <h2>Upload Queue & OCR Status</h2>
+                        <div class="queue-filter">
+                            <button class="filter-btn active" data-filter="all">All</button>
+                            <button class="filter-btn" data-filter="Pending">Pending</button>
+                            <button class="filter-btn" data-filter="Verifying">Needs Review</button>
+                            <button class="filter-btn" data-filter="Verified">Ready</button>
+                            <button class="filter-btn" data-filter="Synced">Synced</button>
+                        </div>
+                    </div>
+                    <div class="queue-grid" id="queue-grid">
+                        <!-- Dynamic items loaded here -->
+                        <div class="empty-state">
+                            <i class="fa-solid fa-images"></i>
+                            <p>No forms uploaded yet. Drag & drop files above to get started!</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Instructions Section -->
+            <section class="dashboard-section hidden" id="help-view">
+                <div class="instructions-card">
+                    <h2>System Setup & Workflow Guide</h2>
+                    <hr>
+                    <h3>1. Setup Google Sheets Integration (Optional)</h3>
+                    <p>To directly synchronize extracted form records with your online Google Sheet:</p>
+                    <ol>
+                        <li>Create a project in the Google Cloud Console.</li>
+                        <li>Enable the <strong>Google Sheets API</strong> and <strong>Google Drive API</strong>.</li>
+                        <li>Create a Service Account and download its private key as a JSON file.</li>
+                        <li>Rename the file to <code>google-service-account.json</code> and place it inside the <code>credentials/</code> folder of the workspace.</li>
+                        <li>Share your Google Sheet with the service account email (as <strong>Editor</strong>).</li>
+                        <li>Update the Spreadsheet ID (found in the URL) and Worksheet Name inside the <code>.env</code> file.</li>
+                    </ol>
+                    <p><em>If Google Sheets sync is not configured, you can always download the extracted data as a local Excel sheet via the <strong>"Download Excel"</strong> button.</em></p>
+
+                    <h3>2. Recommended Workflow</h3>
+                    <div class="workflow-steps">
+                        <div class="step">
+                            <div class="step-num">1</div>
+                            <h4>Upload Photos</h4>
+                            <p>Drag and drop multiple handwritten form images. They will appear in the queue with a <strong>Pending</strong> status.</p>
+                        </div>
+                        <div class="step">
+                            <div class="step-num">2</div>
+                            <h4>AI OCR Extraction</h4>
+                            <p>Click <strong>Process All Pending</strong>. The backend utilizes LLMs (Gemini/OpenAI) to extract Marathi handwriting and digits into structured properties.</p>
+                        </div>
+                        <div class="step">
+                            <div class="step-num">3</div>
+                            <h4>Review & Correct</h4>
+                            <p>Items with format discrepancies (like phone numbers without 10 digits or Aadhaar without 12 digits) will be marked as <strong>Needs Review</strong>. Click "Review" on any item to open the split screen editor, check details against the physical form, and correct entries.</p>
+                        </div>
+                        <div class="step">
+                            <div class="step-num">4</div>
+                            <h4>Sync/Export</h4>
+                            <p>Once items are verified, write them out by clicking <strong>Sync to Sheets</strong> or downloading the local Excel sheet.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Split-View Review Modal -->
+    <div class="modal" id="review-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Verify Extracted Details</h2>
+                <div class="modal-actions">
+                    <button class="btn btn-secondary btn-sm" id="btn-modal-prev"><i class="fa-solid fa-arrow-left"></i> Prev</button>
+                    <button class="btn btn-secondary btn-sm" id="btn-modal-next">Next <i class="fa-solid fa-arrow-right"></i></button>
+                    <span class="close-btn" id="btn-close-modal">&times;</span>
+                </div>
+            </div>
+            <div class="modal-body-split">
+                <!-- Left Pane: Image Viewer -->
+                <div class="image-viewer-pane">
+                    <div class="viewer-controls">
+                        <button class="ctrl-btn" id="btn-zoom-in" title="Zoom In"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                        <button class="ctrl-btn" id="btn-zoom-out" title="Zoom Out"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                        <button class="ctrl-btn" id="btn-rotate-cw" title="Rotate Clockwise"><i class="fa-solid fa-rotate-right"></i></button>
+                        <button class="ctrl-btn" id="btn-reset-view" title="Reset View"><i class="fa-solid fa-compress"></i></button>
+                    </div>
+                    <div class="image-wrapper" id="image-wrapper">
+                        <img id="review-image" src="" alt="Form Scan" draggable="false">
+                    </div>
+                </div>
+
+                <!-- Right Pane: Interactive Editing Form -->
+                <div class="form-editor-pane">
+                    <div id="validation-alert-banner" class="alert-banner hidden">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span>Please fix highlighted fields or approve manually.</span>
+                    </div>
+                    
+                    <form id="verification-form" class="verification-form">
+                        <div class="form-group">
+                            <label for="f-applicant-name">Applicant Name (transliterated to English)</label>
+                            <input type="text" id="f-applicant-name" required>
+                            <span class="field-help">Handwritten Marathi name transliterated to English.</span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="f-father-name">Father / Husband Name</label>
+                            <input type="text" id="f-father-name">
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="f-mobile">Mobile Number (10 Digits)</label>
+                                <input type="text" id="f-mobile" required>
+                                <span class="error-msg" id="err-mobile"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="f-farmer-id">Farmer ID</label>
+                                <input type="text" id="f-farmer-id">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="f-aadhaar">Aadhaar Number (12 Digits)</label>
+                                <input type="text" id="f-aadhaar" required>
+                                <span class="error-msg" id="err-aadhaar"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="f-dob">Date of Birth</label>
+                                <input type="text" id="f-dob" placeholder="YYYY-MM-DD">
+                                <span class="error-msg" id="err-date_of_birth"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="f-village">Village (गाव)</label>
+                                <input type="text" id="f-village" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="f-taluka">Taluka (तालुका)</label>
+                                <input type="text" id="f-taluka" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="f-district">District (जिल्हा)</label>
+                                <input type="text" id="f-district" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="f-pin">PIN Code (6 Digits)</label>
+                                <input type="text" id="f-pin" required>
+                                <span class="error-msg" id="err-pin_code"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="f-crop">Crop</label>
+                                <input type="text" id="f-crop">
+                            </div>
+                            <div class="form-group">
+                                <label for="f-area">Area (Acres)</label>
+                                <input type="text" id="f-area">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="f-pump">Do you have a pump?</label>
+                            <select id="f-pump">
+                                <option value="NO">NO</option>
+                                <option value="YES">YES</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="btn-modal-cancel">Cancel</button>
+                <button class="btn btn-warning" id="btn-modal-approve-raw">Approve Anyway</button>
+                <button class="btn btn-primary" id="btn-modal-save">Verify & Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast"></div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

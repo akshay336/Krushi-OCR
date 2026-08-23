@@ -1,0 +1,21 @@
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Environment variables & secrets (NEVER commit this!)
+.env
+
+# Google Service Account Credentials (NEVER commit this!)
+credentials/
+
+# Local database and uploaded images
+database.json
+uploads/
+*.xlsx
+
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
